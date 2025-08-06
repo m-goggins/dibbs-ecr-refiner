@@ -6,9 +6,11 @@ services:
       - ./client:/app
     command: sh -c "npm i && npm run dev"
     ports:
-    - "8081:8081"
+      - "8081:8081"
     depends_on:
       - refiner-service
+    networks:
+      - dibbs-refiner-ttc
   refiner-service:
     image: python:3.13-slim
     platform: linux/amd64
@@ -19,7 +21,7 @@ services:
     ports:
       - "8080:8080"
     extra_hosts:
-        - "localhost:host-gateway"
+      - "localhost:host-gateway"
     environment:
       - PIP_ROOT_USER_ACTION=ignore
       - ENV=local
@@ -34,6 +36,8 @@ services:
     depends_on:
       - db
       - auth
+    networks:
+      - dibbs-refiner-ttc
   auth:
     image: quay.io/keycloak/keycloak:26.3.2
     command:
@@ -49,6 +53,8 @@ services:
       - KC_HTTP_ENABLED=true
     volumes:
       - ./keycloak/exports:/opt/keycloak/data/import
+    networks:
+      - dibbs-refiner-ttc
   db:
     image: postgres:alpine
     restart: on-failure
@@ -68,5 +74,10 @@ services:
       - ./refiner/tests/integration/seeding/seed-data.sql:/docker-entrypoint-initdb.d/01-seed-data.sql
       - ./refiner/app/db/schema.sql:/docker-entrypoint-initdb.d/02-schema.sql
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - dibbs-refiner-ttc
 volumes:
   pgdata:
+networks:
+  dibbs-refiner-ttc:
+    external: true

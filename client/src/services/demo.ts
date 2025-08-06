@@ -23,7 +23,10 @@ interface DemoUploadError {
   detail: string;
 }
 
-const uploadRoute = '/api/v1/demo/upload';
+// const uploadRoute = '/api/v1/demo/upload';
+const uploadRoute =
+  'http://localhost:8083/2015-03-31/functions/function/invocations';
+
 /**
  * Allows the client to provide their own `formData`, which will have
  * their .zip file data attached. The server will see this and process the
@@ -61,9 +64,26 @@ export async function uploadCustomZipFile(
  * @returns Sample file JSON data
  */
 export async function uploadDemoFile(): Promise<DemoUploadResponse> {
+  const lambdaEvent = {
+    // Mimic what Lambda receives — a full "event" object
+    body: JSON.stringify({ mode: 'demo' }),
+    httpMethod: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    path: '/upload',
+  };
+
   const options: RequestInit = {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+    },
+    body: JSON.stringify({ mode: 'demo' }),
   };
+  console.log('uploadRoute:', uploadRoute);
+  console.log('Payload:', JSON.stringify(options));
 
   const resp = await fetch(uploadRoute, options);
 
